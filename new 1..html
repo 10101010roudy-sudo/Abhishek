@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Manuring Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f0fff0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:green;
+}
+
+.question{
+    margin-bottom:25px;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fafafa;
+}
+
+.option{
+    display:block;
+    padding:10px;
+    margin:6px 0;
+    border-radius:5px;
+    border:1px solid #ccc;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.option:hover{
+    background:#e6ffe6;
+}
+
+.correct{
+    background:#7CFC00 !important;
+}
+
+.wrong{
+    background:#ffb3b3 !important;
+}
+
+.locked{
+    pointer-events:none;
+    opacity:0.9;
+}
+
+#error{
+    color:red;
+    text-align:center;
+    font-size:20px;
+    margin-top:20px;
+    font-weight:bold;
+}
+
+#score{
+    text-align:center;
+    color:blue;
+    font-size:24px;
+    margin-top:20px;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Green Manuring MCQ Quiz</h1>
+
+<div id="quiz"></div>
+
+<div id="error"></div>
+<div id="score"></div>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+q:"1. What is green manuring?",
+options:[
+"Burning crop residues",
+"Growing crops for fodder",
+"Growing and incorporating green crops into soil",
+"Soil erosion control only"
+],
+answer:2
+},
+
+{
+q:"2. Which crop is commonly used for green manuring?",
+options:["Wheat","Dhaincha","Mustard","Potato"],
+answer:1
+},
+
+{
+q:"3. Green manuring mainly improves:",
+options:[
+"Soil salinity",
+"Soil fertility",
+"Soil acidity",
+"Soil erosion only"
+],
+answer:1
+},
+
+{
+q:"4. Which nutrient is mainly added by leguminous green manure crops?",
+options:[
+"Potassium",
+"Phosphorus",
+"Nitrogen",
+"Calcium"
+],
+answer:2
+},
+
+{
+q:"5. Green manure crops are usually incorporated into soil at:",
+options:[
+"Seedling stage",
+"Flowering stage",
+"Harvesting stage",
+"Fruit stage"
+],
+answer:1
+},
+
+{
+q:"6. Which microorganism helps legumes fix nitrogen?",
+options:[
+"Azotobacter",
+"Rhizobium",
+"Algae",
+"Fungi"
+],
+answer:1
+},
+
+{
+q:"7. Sunnhemp belongs to which family?",
+options:[
+"Poaceae",
+"Fabaceae",
+"Solanaceae",
+"Brassicaceae"
+],
+answer:1
+},
+
+{
+q:"8. Green manuring helps in improving:",
+options:[
+"Soil texture",
+"Soil structure",
+"Water holding capacity",
+"All of these"
+],
+answer:3
+},
+
+{
+q:"9. Which of the following is a green manure crop?",
+options:[
+"Cowpea",
+"Maize",
+"Sugarcane",
+"Cotton"
+],
+answer:0
+},
+
+{
+q:"10. Green manuring is most useful in:",
+options:[
+"Improving organic matter",
+"Increasing soil pollution",
+"Increasing pests only",
+"Reducing crop growth"
+],
+answer:0
+},
+
+{
+q:"11. Which green manure crop grows quickly?",
+options:[
+"Dhaincha",
+"Mango",
+"Banana",
+"Onion"
+],
+answer:0
+},
+
+{
+q:"12. Green manuring reduces:",
+options:[
+"Soil fertility",
+"Soil microorganisms",
+"Soil erosion",
+"Crop yield"
+],
+answer:2
+},
+
+{
+q:"13. The decomposition of green manure releases:",
+options:[
+"Nutrients",
+"Plastic",
+"Pesticides",
+"Salts"
+],
+answer:0
+},
+
+{
+q:"14. Which season is suitable for growing green manure crops in India?",
+options:[
+"Winter only",
+"Rainy season",
+"Summer only",
+"Autumn only"
+],
+answer:1
+},
+
+{
+q:"15. Green manuring is an example of:",
+options:[
+"Organic farming practice",
+"Irrigation method",
+"Tillage operation",
+"Weedicide application"
+],
+answer:0
+}
+
+];
+
+const quiz = document.getElementById("quiz");
+
+let score = 0;
+let answered = {};
+
+quizData.forEach((item,index)=>{
+
+const div = document.createElement("div");
+div.classList.add("question");
+
+let html = `<h3>${item.q}</h3>`;
+
+item.options.forEach((option,i)=>{
+
+html += `
+<label class="option">
+<input type="radio"
+name="q${index}"
+onclick="checkAnswer(${index},${i})">
+${option}
+</label>
+`;
+
+});
+
+div.innerHTML = html;
+quiz.appendChild(div);
+
+});
+
+function checkAnswer(questionIndex, selectedOption){
+
+if(answered[questionIndex]){
+
+document.getElementById("error").innerHTML =
+"❌ You cannot select another answer.";
+
+return;
+
+}
+
+answered[questionIndex] = true;
+
+const item = quizData[questionIndex];
+
+const radios = document.getElementsByName(`q${questionIndex}`);
+
+radios.forEach((radio,index)=>{
+
+radio.disabled = true;
+
+radio.parentElement.classList.add("locked");
+
+if(index === item.answer){
+
+radio.parentElement.classList.add("correct");
+
+}
+
+});
+
+if(selectedOption !== item.answer){
+
+radios[selectedOption].parentElement.classList.add("wrong");
+
+}
+else{
+
+score++;
+
+}
+
+document.getElementById("score").innerHTML =
+`Score : ${score} / ${quizData.length}`;
+
+}
+
+</script>
+
+</body>
+</html>
